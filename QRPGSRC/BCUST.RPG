@@ -1,6 +1,7 @@
      FFNAME   IF  E                    DISK
      FLNAME   IF  E                    DISK
      FCUSTOMERO   F      70            DISK                      A
+     F* Adding something 
      I*
      I              'ABCDEFGHIJKLMNOPQRS- C         UP
      I              'TUVWXYZ'
