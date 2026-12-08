@@ -1,0 +1,38 @@
+             PGM
+
+             DCL        VAR(&EOF) TYPE(*LGL)
+             DCL        VAR(&QSYSPATH) TYPE(*CHAR) LEN(100)
+             DCLF       FILE(TOCOPY)
+             DLTF       FILE(QTEMP/TOCOPY)
+
+             MONMSG     MSGID(CPF0000)
+             RUNSQL     SQL('create table qtemp.tocopy as (SELECT +
+                          CAST(path_name AS CHAR(256)) AS fname, +
+                          CAST(REGEXP_SUBSTR(path_name,  +
+                          ''/([^/]+)/([^/]+)\.([^/.]+)$'', 1, 1, +
+                          ''c'', 1) AS CHAR(10)) AS file_name,  +
+                          CAST(REGEXP_SUBSTR(path_name, +
+                          ''/([^/]+)/([^/]+)\.([^/.]+)$'', 1, 1, +
+                          ''c'', 2)  AS CHAR(10)) AS +
+                          member_name,CAST(REGEXP_SUBSTR(path_name, +
+                          ''/([^/]+)/([^/]+)\.([^/.]+)$'', 1, 1, +
+                          ''c'', 3)  AS char(10)) as mbrtype FROM +
+                          TABLE(QSYS2.IFS_OBJECT_STATISTICS(''/home/s+
+                          hahar/flight400''))  WHERE object_type = +
+                          ''*STMF'') with data') COMMIT(*NONE) +
+                          NAMING(*SQL)
+             DOWHILE    COND(*NOT &EOF)
+               RCVF
+               MONMSG     MSGID(CPF0864) EXEC(DO)
+                 CHGVAR     VAR(&EOF) VALUE('1')
+                 ITERATE
+               ENDDO
+               CHGVAR     VAR(&QSYSPATH) +
+                          VALUE('/QSYS.LIB/FLGHT400.LIB/' *TCAT +
+                          &FILE_NAME *TCAT '.file/' *TCAT +
+                          &MEMBE00001 *TCAT '.mbr')
+               CPYFRMSTMF FROMSTMF(&FNAME) TOMBR(&QSYSPATH) +
+                          MBROPT(*REPLACE)
+               CHGPFM     FILE(FLGHT400/&FILE_NAME) MBR(&MEMBE00001) +
+                          SRCTYPE(&MBRTYPE)
+             ENDDO
